@@ -1,0 +1,726 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Job Application Tracker</title>
+
+    <style>
+      *,
+      *::before,
+      *::after {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+      :root {
+        --bg-primary: #ffffff;
+        --bg-secondary: #f5f5f3;
+        --bg-danger: #fcebeb;
+        --text-primary: #1a1a18;
+        --text-secondary: #6b6b67;
+        --text-danger: #a32d2d;
+        --text-info: #185fa5;
+        --border-tertiary: rgba(0, 0, 0, 0.12);
+        --border-secondary: rgba(0, 0, 0, 0.22);
+        --radius-md: 8px;
+        --radius-lg: 12px;
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --bg-primary: #1e1e1c;
+          --bg-secondary: #2a2a28;
+          --bg-danger: #3a1a1a;
+          --text-primary: #e8e8e4;
+          --text-secondary: #9a9a94;
+          --text-danger: #f09595;
+          --text-info: #85b7eb;
+          --border-tertiary: rgba(255, 255, 255, 0.1);
+          --border-secondary: rgba(255, 255, 255, 0.2);
+        }
+      }
+      body {
+        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+        background: var(--bg-secondary);
+        color: var(--text-primary);
+        min-height: 100vh;
+        padding: 2rem 1.5rem;
+      }
+      h1 {
+        font-size: 20px;
+        font-weight: 500;
+        margin-bottom: 1.5rem;
+      }
+      .stats {
+        display: flex;
+        gap: 8px;
+        margin-bottom: 1rem;
+        flex-wrap: wrap;
+      }
+      .stat {
+        background: var(--bg-primary);
+        border-radius: var(--radius-md);
+        padding: 10px 16px;
+        font-size: 12px;
+        color: var(--text-secondary);
+        border: 0.5px solid var(--border-tertiary);
+        min-width: 80px;
+      }
+      .stat span {
+        font-size: 20px;
+        font-weight: 500;
+        color: var(--text-primary);
+        display: block;
+        line-height: 1.3;
+      }
+      .toolbar {
+        display: flex;
+        gap: 8px;
+        margin-bottom: 1rem;
+        flex-wrap: wrap;
+        align-items: center;
+      }
+      .toolbar input,
+      .toolbar select {
+        font-size: 13px;
+        padding: 6px 10px;
+        height: 34px;
+        border: 0.5px solid var(--border-secondary);
+        border-radius: var(--radius-md);
+        background: var(--bg-primary);
+        color: var(--text-primary);
+      }
+      .toolbar input:focus,
+      .toolbar select:focus {
+        outline: none;
+        box-shadow: 0 0 0 2px var(--border-secondary);
+      }
+      .toolbar input[type="text"] {
+        flex: 1;
+        min-width: 200px;
+      }
+      .add-btn {
+        height: 34px;
+        padding: 0 14px;
+        font-size: 13px;
+        font-weight: 500;
+        background: var(--text-primary);
+        color: var(--bg-primary);
+        border: none;
+        border-radius: var(--radius-md);
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        white-space: nowrap;
+      }
+      .add-btn:hover {
+        opacity: 0.85;
+      }
+      .table-wrap {
+        overflow-x: auto;
+        border: 0.5px solid var(--border-tertiary);
+        border-radius: var(--radius-lg);
+        background: var(--bg-primary);
+      }
+      table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 13px;
+        table-layout: fixed;
+      }
+      col.c-date {
+        width: 105px;
+      }
+      col.c-company {
+        width: 135px;
+      }
+      col.c-role {
+        width: 150px;
+      }
+      col.c-platform {
+        width: 95px;
+      }
+      col.c-response {
+        width: 90px;
+      }
+      col.c-task {
+        width: 110px;
+      }
+      col.c-country {
+        width: 100px;
+      }
+      col.c-actions {
+        width: 80px;
+      }
+      thead tr {
+        background: var(--bg-secondary);
+      }
+      th {
+        padding: 10px 10px;
+        text-align: left;
+        font-weight: 500;
+        font-size: 12px;
+        color: var(--text-secondary);
+        border-bottom: 0.5px solid var(--border-tertiary);
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+      td {
+        padding: 10px 10px;
+        border-bottom: 0.5px solid var(--border-tertiary);
+        vertical-align: middle;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+        color: var(--text-primary);
+      }
+      tr:last-child td {
+        border-bottom: none;
+      }
+      tr:hover td {
+        background: var(--bg-secondary);
+      }
+      .badge {
+        display: inline-block;
+        padding: 2px 8px;
+        border-radius: 999px;
+        font-size: 11px;
+        font-weight: 500;
+      }
+      .badge-no {
+        background: #fcebeb;
+        color: #a32d2d;
+      }
+      .badge-yes {
+        background: #eaf3de;
+        color: #3b6d11;
+      }
+      .badge-pending {
+        background: #faeeda;
+        color: #854f0b;
+      }
+      .badge-discord {
+        background: #eeedfe;
+        color: #3c3489;
+      }
+      .badge-linkedin {
+        background: #e6f1fb;
+        color: #185fa5;
+      }
+      .badge-email {
+        background: #e1f5ee;
+        color: #0f6e56;
+      }
+      .badge-other {
+        background: #f1efe8;
+        color: #5f5e5a;
+      }
+      .task-badge {
+        display: inline-block;
+        padding: 2px 8px;
+        border-radius: var(--radius-md);
+        font-size: 11px;
+        font-weight: 500;
+      }
+      .task-given {
+        background: #eaf3de;
+        color: #3b6d11;
+      }
+      .task-not-given {
+        background: #fcebeb;
+        color: #a32d2d;
+      }
+      .task-pending {
+        background: #faeeda;
+        color: #854f0b;
+      }
+      .action-cell {
+        display: flex;
+        gap: 4px;
+        align-items: center;
+      }
+      .icon-btn {
+        background: none;
+        border: none;
+        cursor: pointer;
+        color: var(--text-secondary);
+        font-size: 16px;
+        padding: 3px 5px;
+        border-radius: 4px;
+        line-height: 1;
+      }
+      .edit-btn:hover {
+        background: var(--bg-secondary);
+        color: var(--text-info);
+      }
+      .del-btn:hover {
+        background: var(--bg-danger);
+        color: var(--text-danger);
+      }
+      .empty-row td {
+        text-align: center;
+        color: var(--text-secondary);
+        padding: 2.5rem;
+        font-size: 13px;
+      }
+      .modal-bg {
+        display: none;
+        position: fixed;
+        inset: 0;
+        background: rgba(0, 0, 0, 0.4);
+        z-index: 100;
+        align-items: center;
+        justify-content: center;
+      }
+      .modal-bg.open {
+        display: flex;
+      }
+      .modal {
+        background: var(--bg-primary);
+        border-radius: var(--radius-lg);
+        border: 0.5px solid var(--border-secondary);
+        padding: 1.5rem;
+        width: 460px;
+        max-width: 95vw;
+      }
+      .modal h3 {
+        font-size: 16px;
+        font-weight: 500;
+        margin-bottom: 1.25rem;
+      }
+      .form-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 12px;
+      }
+      .form-group {
+        display: flex;
+        flex-direction: column;
+        gap: 5px;
+      }
+      .form-group.full {
+        grid-column: 1 / -1;
+      }
+      label {
+        font-size: 12px;
+        color: var(--text-secondary);
+      }
+      .form-group input,
+      .form-group select {
+        font-size: 13px;
+        padding: 7px 10px;
+        border: 0.5px solid var(--border-secondary);
+        border-radius: var(--radius-md);
+        background: var(--bg-primary);
+        color: var(--text-primary);
+        height: 36px;
+      }
+      .form-group input:focus,
+      .form-group select:focus {
+        outline: none;
+        box-shadow: 0 0 0 2px var(--border-secondary);
+      }
+      .modal-actions {
+        display: flex;
+        justify-content: flex-end;
+        gap: 8px;
+        margin-top: 1.25rem;
+      }
+      .cancel-btn {
+        height: 34px;
+        padding: 0 14px;
+        font-size: 13px;
+        background: none;
+        border: 0.5px solid var(--border-secondary);
+        border-radius: var(--radius-md);
+        cursor: pointer;
+        color: var(--text-secondary);
+      }
+      .cancel-btn:hover {
+        background: var(--bg-secondary);
+      }
+      .save-btn {
+        height: 34px;
+        padding: 0 14px;
+        font-size: 13px;
+        font-weight: 500;
+        background: var(--text-primary);
+        border: none;
+        border-radius: var(--radius-md);
+        cursor: pointer;
+        color: var(--bg-primary);
+      }
+      .save-btn:hover {
+        opacity: 0.85;
+      }
+      a {
+        color: var(--text-info);
+        text-decoration: none;
+      }
+      a:hover {
+        opacity: 0.8;
+      }
+    </style>
+  </head>
+  <body>
+    <h1>Job Application Tracker</h1>
+
+    <div class="stats" id="stats"></div>
+
+    <div class="toolbar">
+      <input
+        type="text"
+        id="search"
+        placeholder="Search company or role..."
+        oninput="render()"
+      />
+      <select id="filter-response" onchange="render()">
+        <option value="">All responses</option>
+        <option value="Pending">Pending</option>
+        <option value="Yes">Yes</option>
+        <option value="No">No</option>
+      </select>
+      <select id="filter-platform" onchange="render()">
+        <option value="">All platforms</option>
+        <option value="Discord">Discord</option>
+        <option value="LinkedIn">LinkedIn</option>
+        <option value="Email">Email</option>
+        <option value="Other">Other</option>
+      </select>
+      <button class="add-btn" onclick="openAddModal()">
+        + Add application
+      </button>
+      <button class="add-btn" onclick="exportCSV()">Export CSV</button>
+    </div>
+
+    <div class="table-wrap">
+      <table>
+        <colgroup>
+          <col class="c-date" />
+          <col class="c-company" />
+          <col class="c-role" />
+          <col class="c-platform" />
+          <col class="c-response" />
+          <col class="c-task" />
+          <col class="c-country" />
+          <col class="c-actions" />
+        </colgroup>
+        <thead>
+          <tr>
+            <th>Date</th>
+            <th>Company</th>
+            <th>Role</th>
+            <th>Platform</th>
+            <th>Response</th>
+            <th>Task status</th>
+            <th>Country</th>
+            <th></th>
+          </tr>
+        </thead>
+        <tbody id="tbody"></tbody>
+      </table>
+    </div>
+
+    <div class="modal-bg" id="modal-bg">
+      <div class="modal">
+        <h3 id="modal-title">Add application</h3>
+        <div class="form-grid">
+          <div class="form-group">
+            <label>Date</label><input type="date" id="f-date" />
+          </div>
+          <div class="form-group">
+            <label>Country</label
+            ><input type="text" id="f-country" placeholder="e.g. Bangladesh" />
+          </div>
+          <div class="form-group">
+            <label>Company name</label
+            ><input type="text" id="f-company" placeholder="e.g. Acme Ltd" />
+          </div>
+          <div class="form-group">
+            <label>Role</label
+            ><input
+              type="text"
+              id="f-role"
+              placeholder="e.g. Junior Developer"
+            />
+          </div>
+          <div class="form-group">
+            <label>Platform</label>
+            <select id="f-platform">
+              <option>Discord</option>
+              <option>LinkedIn</option>
+              <option>Email</option>
+              <option>Other</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Response</label>
+            <select id="f-response">
+              <option>Pending</option>
+              <option>Yes</option>
+              <option>No</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Task status</label>
+            <select id="f-task">
+              <option>Not given</option>
+              <option>Given</option>
+              <option>Pending</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Job link (optional)</label
+            ><input type="text" id="f-link" placeholder="https://..." />
+          </div>
+          <div class="form-group full">
+            <label>Recruiter email (optional)</label
+            ><input
+              type="text"
+              id="f-email"
+              placeholder="recruiter@company.com"
+            />
+          </div>
+        </div>
+        <div class="modal-actions">
+          <button class="cancel-btn" onclick="closeModal()">Cancel</button>
+          <button class="save-btn" onclick="saveEntry()">Save</button>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      let apps = JSON.parse(localStorage.getItem("farhan_job_apps") || "[]");
+      let editIndex = -1;
+
+      function save() {
+        try {
+          localStorage.setItem("farhan_job_apps", JSON.stringify(apps));
+        } catch (e) {}
+      }
+
+      function platBadge(p) {
+        const map = {
+          Discord: "discord",
+          LinkedIn: "linkedin",
+          Email: "email",
+        };
+        return `<span class="badge badge-${map[p] || "other"}">${p}</span>`;
+      }
+      function resBadge(r) {
+        const cls = r === "Yes" ? "yes" : r === "No" ? "no" : "pending";
+        return `<span class="badge badge-${cls}">${r}</span>`;
+      }
+      function taskBadge(t) {
+        const cls =
+          t === "Given" ? "given" : t === "Not given" ? "not-given" : "pending";
+        return `<span class="task-badge task-${cls}">${t}</span>`;
+      }
+      function fmtDate(d) {
+        if (!d) return "";
+        const [y, m, day] = d.split("-");
+        const months = [
+          "Jan",
+          "Feb",
+          "Mar",
+          "Apr",
+          "May",
+          "Jun",
+          "Jul",
+          "Aug",
+          "Sep",
+          "Oct",
+          "Nov",
+          "Dec",
+        ];
+        return `${parseInt(day)} ${months[parseInt(m) - 1]} ${y}`;
+      }
+
+      function render() {
+        const q = document.getElementById("search").value.toLowerCase();
+        const fr = document.getElementById("filter-response").value;
+        const fp = document.getElementById("filter-platform").value;
+        const tbody = document.getElementById("tbody");
+        const rows = apps.filter((a) => {
+          const mq =
+            !q ||
+            a.company.toLowerCase().includes(q) ||
+            a.role.toLowerCase().includes(q);
+          const mr = !fr || a.response === fr;
+          const mp = !fp || a.platform === fp;
+          return mq && mr && mp;
+        });
+
+        if (!rows.length) {
+          tbody.innerHTML = `<tr class="empty-row"><td colspan="8">No applications found</td></tr>`;
+        } else {
+          tbody.innerHTML = rows
+            .map((a) => {
+              const idx = apps.indexOf(a);
+
+              const link = a.link
+                ? ` <a href="${a.link}" target="_blank" title="${a.link}"><svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-1px; margin-left: 2px;"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg></a>`
+                : "";
+
+              const mailLink = a.email
+                ? ` <a href="mailto:${a.email}" title="Email Recruiter: ${a.email}"><svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-2px; margin-left: 4px;"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"></path><polyline points="22,6 12,13 2,6"></polyline></svg></a>`
+                : "";
+
+              return `<tr>
+          <td>${fmtDate(a.date)}</td>
+          <td style="font-weight:500">${a.company}${link}${mailLink}</td>
+          <td>${a.role}</td>
+          <td>${platBadge(a.platform)}</td>
+          <td>${resBadge(a.response)}</td>
+          <td>${taskBadge(a.task)}</td>
+          <td>${a.country || ""}</td>
+          <td class="action-cell">
+            <button class="icon-btn edit-btn" onclick="editApp(${idx})" title="Edit">
+              <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+            </button>
+            <button class="icon-btn del-btn" onclick="del(${idx})" title="Delete">
+              <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/><path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></svg>
+            </button>
+          </td>
+        </tr>`;
+            })
+            .join("");
+        }
+
+        const total = apps.length;
+        const yes = apps.filter((a) => a.response === "Yes").length;
+        const pending = apps.filter((a) => a.response === "Pending").length;
+        const rate = total ? Math.round((yes / total) * 100) : 0;
+
+        document.getElementById("stats").innerHTML = `
+      <div class="stat"><span>${total}</span>Total</div>
+      <div class="stat"><span>${pending}</span>Pending</div>
+      <div class="stat"><span>${yes}</span>Responses</div>
+      <div class="stat"><span>${rate}%</span>Response rate</div>
+    `;
+      }
+
+      function del(i) {
+        if (confirm("Delete this entry?")) {
+          apps.splice(i, 1);
+          save();
+          render();
+        }
+      }
+
+      function editApp(i) {
+        editIndex = i;
+        const a = apps[i];
+        document.getElementById("modal-title").innerText = "Edit application";
+        document.getElementById("f-date").value = a.date || "";
+        document.getElementById("f-company").value = a.company || "";
+        document.getElementById("f-role").value = a.role || "";
+        document.getElementById("f-platform").value = a.platform || "Other";
+        document.getElementById("f-response").value = a.response || "Pending";
+        document.getElementById("f-task").value = a.task || "Not given";
+        document.getElementById("f-country").value = a.country || "";
+        document.getElementById("f-link").value = a.link || "";
+        document.getElementById("f-email").value = a.email || "";
+        document.getElementById("modal-bg").classList.add("open");
+      }
+
+      function openAddModal() {
+        editIndex = -1;
+        document.getElementById("modal-title").innerText = "Add application";
+        document.getElementById("f-date").value = new Date()
+          .toISOString()
+          .split("T")[0];
+        ["f-company", "f-role", "f-country", "f-link", "f-email"].forEach(
+          (id) => (document.getElementById(id).value = ""),
+        );
+        document.getElementById("modal-bg").classList.add("open");
+      }
+
+      function closeModal() {
+        document.getElementById("modal-bg").classList.remove("open");
+      }
+
+      function saveEntry() {
+        const company = document.getElementById("f-company").value.trim();
+        const role = document.getElementById("f-role").value.trim();
+
+        if (!company || !role) {
+          alert("Company and role are required.");
+          return;
+        }
+
+        const entry = {
+          date: document.getElementById("f-date").value,
+          company,
+          role,
+          platform: document.getElementById("f-platform").value,
+          response: document.getElementById("f-response").value,
+          task: document.getElementById("f-task").value,
+          country: document.getElementById("f-country").value.trim(),
+          link: document.getElementById("f-link").value.trim(),
+          email: document.getElementById("f-email").value.trim(),
+        };
+
+        if (editIndex >= 0) {
+          apps[editIndex] = entry;
+        } else {
+          apps.unshift(entry);
+        }
+
+        save();
+        closeModal();
+        render();
+      }
+
+      function exportCSV() {
+        if (!apps.length) {
+          alert("No data to export.");
+          return;
+        }
+        const headers = [
+          "Date",
+          "Company",
+          "Role",
+          "Platform",
+          "Response",
+          "Task",
+          "Country",
+          "Link",
+          "Email",
+        ];
+        const rows = apps.map((a) =>
+          [
+            a.date,
+            `"${(a.company || "").replace(/"/g, '""')}"`,
+            `"${(a.role || "").replace(/"/g, '""')}"`,
+            a.platform,
+            a.response,
+            a.task,
+            `"${(a.country || "").replace(/"/g, '""')}"`,
+            `"${(a.link || "").replace(/"/g, '""')}"`,
+            `"${(a.email || "").replace(/"/g, '""')}"`,
+          ].join(","),
+        );
+
+        const csvContent = [headers.join(","), ...rows].join("\n");
+        const blob = new Blob([csvContent], { type: "text/csv" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = "job_applications.csv";
+        a.click();
+        URL.revokeObjectURL(url);
+      }
+
+      document
+        .getElementById("modal-bg")
+        .addEventListener("click", function (e) {
+          if (e.target === this) closeModal();
+        });
+
+      render();
+    </script>
+  </body>
+</html>
